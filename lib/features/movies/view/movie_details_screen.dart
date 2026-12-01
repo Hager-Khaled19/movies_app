@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:movies_app/common/app_colors.dart';
+import 'package:movies_app/common/localization/app_strings.dart';
+import 'package:movies_app/features/movies/model/movie_model.dart';
+import 'package:movies_app/features/movies/view/widgets/details_header.dart';
+import 'package:movies_app/features/movies/view/widgets/info_chip.dart';
+import 'package:movies_app/features/movies/view/widgets/watch_button.dart';
+import 'package:movies_app/features/movies/view_model/movie_details_view_model.dart';
+
+class MovieDetailsScreen extends StatefulWidget {
+  const MovieDetailsScreen({super.key, required this.movie});
+
+  final MovieModel movie;
+
+  @override
+  State<MovieDetailsScreen> createState() => _MovieDetailsScreenState();
+}
+
+class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
+  late final MovieDetailsViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = MovieDetailsViewModel(movie: widget.movie)..load();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
+    final movie = widget.movie;
+
+    return Scaffold(
+      backgroundColor: AppColors.black,
+      body: ListenableBuilder(
+        listenable: _viewModel,
+        builder: (context, _) {
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DetailsHeader(
+                  movie: movie,
+                  isSaved: _viewModel.isSaved,
+                  onBack: () => Navigator.pop(context),
+                  onToggleSaved: _viewModel.toggleSaved,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      WatchButton(
+                        label: s.watch,
+                        onPressed: () => _viewModel.watch(),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InfoChip(
+                              icon: Icons.favorite_rounded,
+                              value: '${movie.likes}',
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: InfoChip(
+                              icon: Icons.access_time_filled_rounded,
+                              value: '${movie.runtime}',
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: InfoChip(
+                              icon: Icons.star_rounded,
+                              value: '${movie.rating}',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        s.screenShots,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...movie.screenshots.map(
+                            (shot) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.asset(
+                              shot,
+                              height: 180,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: MediaQuery.paddingOf(context).bottom + 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
