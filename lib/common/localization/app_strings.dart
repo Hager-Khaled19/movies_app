@@ -34,6 +34,38 @@ class AppStrings {
         'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك',
       );
 
+  String get search => _t('Search', 'بحث');
+  String get watch => _t('Watch', 'شاهد');
+  String get screenShots => _t('Screen Shots', 'لقطات من الفيلم');
+  String get availableNow => _t('Available Now', 'متاح الآن');
+  String get watchNow => _t('Watch Now', 'شاهد الآن');
+  String get seeMore => _t('See More', 'المزيد');
+  String get comingSoon => _t('Coming Soon', 'قريباً');
+  String get logout => _t('Logout', 'تسجيل الخروج');
+  String get wishList => _t('Wish List', 'قائمة الأمنيات');
+  String get history => _t('History', 'السجل');
+  String get watchList => _t('Watch List', 'قائمة المشاهدة');
+  String get editProfile => _t('Edit Profile', 'تعديل الملف');
+  String get exit => _t('Exit', 'خروج');
+
+  String genreName(String key) {
+    switch (key) {
+      case 'action':
+        return _t('Action', 'أكشن');
+      case 'adventure':
+        return _t('Adventure', 'مغامرة');
+      case 'animation':
+        return _t('Animation', 'أنيميشن');
+      case 'biography':
+        return _t('Biography', 'سيرة ذاتية');
+      case 'drama':
+        return _t('Drama', 'دراما');
+      default:
+        return key;
+    }
+  }
+
+
   String authError(String code) {
     switch (code) {
       case 'user-not-found':
