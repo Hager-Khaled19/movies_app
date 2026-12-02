@@ -58,6 +58,15 @@ class ProfileViewModel extends BaseViewModel {
     );
   }
 
+  Future<void> reloadUser() async {
+    try {
+      _user = await _profileRepository.getCurrentUser();
+    } catch (_) {
+      return;
+    }
+    if (!_closed) notifyListeners();
+  }
+
   void changeTab(int index) {
     if (_tabIndex == index) return;
     _tabIndex = index;

@@ -12,6 +12,7 @@ import 'package:movies_app/features/movies/view/main_screen.dart';
 import 'package:movies_app/features/movies/view/movie_details_screen.dart';
 import 'package:movies_app/features/movies/view/onboarding_screen.dart';
 import 'package:movies_app/features/movies/view/register_screen.dart';
+import 'package:movies_app/features/movies/view/update_profile_screen.dart';
 import 'package:movies_app/firebase_options.dart';
 
 Future<void> main() async {
@@ -54,6 +55,7 @@ class MoviesApp extends StatelessWidget {
             AppRoutes.register: (_) => const RegisterScreen(),
             AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
             AppRoutes.home: (_) => const MainScreen(),
+            AppRoutes.updateProfile: (_) => const UpdateProfileScreen(),
             AppRoutes.movieDetails: (ctx) => MovieDetailsScreen(
               movie: ModalRoute.of(ctx)!.settings.arguments as MovieModel,
             ),

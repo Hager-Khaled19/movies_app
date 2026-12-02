@@ -82,4 +82,61 @@ class AuthRepository {
   }
 
   bool get isLoggedIn => _auth.currentUser != null;
+
+  String? get currentEmail => _auth.currentUser?.email;
+
+  /// الحساب متسجل بإيميل وباسورد (محتاجين الباسورد عشان نأكد قبل الحذف).
+  bool get usesPassword =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'password') ??
+      false;
+
+  Future<void> deleteAccount({String? password}) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw FirebaseAuthException(code: 'user-not-found');
+    }
+
+    await _reauthenticate(user, password);
+
+    final userDoc = _users.doc(user.uid);
+    for (final name in const ['watchlist', 'history']) {
+      final snapshot = await userDoc.collection(name).get();
+      if (snapshot.docs.isEmpty) continue;
+      final batch = _firestore.batch();
+      for (final doc in snapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+    await userDoc.delete();
+
+    await user.delete();
+    await _googleSignIn.signOut();
+  }
+
+  Future<void> _reauthenticate(User user, String? password) async {
+    final providers = user.providerData.map((p) => p.providerId).toList();
+
+    if (providers.contains('password')) {
+      if (password == null || password.isEmpty) {
+        throw FirebaseAuthException(code: 'wrong-password');
+      }
+      final credential = EmailAuthProvider.credential(
+        email: user.email ?? '',
+        password: password,
+      );
+      await user.reauthenticateWithCredential(credential);
+    } else if (providers.contains('google.com')) {
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw FirebaseAuthException(code: 'canceled');
+      }
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await user.reauthenticateWithCredential(credential);
+    }
+  }
 }

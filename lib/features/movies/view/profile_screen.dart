@@ -49,12 +49,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _onEdit() {
-    showAuthSnackBar(
-      context,
-      AppStrings.of(context).comingSoon,
-      isError: false,
-    );
+  Future<void> _onEdit() async {
+    await Navigator.pushNamed(context, AppRoutes.updateProfile);
+    if (!mounted) return;
+    await _viewModel.reloadUser();
   }
 
   Widget _buildTabBody() {

@@ -37,4 +37,24 @@ class ProfileRepository {
       avatar: saved.avatar.isEmpty ? defaultAvatar : saved.avatar,
     );
   }
+
+  Future<void> updateProfile({
+    required String name,
+    required String phone,
+    required String avatar,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw FirebaseAuthException(code: 'user-not-found');
+    }
+
+    await _firestore.collection('users').doc(user.uid).set({
+      'uid': user.uid,
+      'name': name,
+      'phone': phone,
+      'avatar': avatar,
+      'email': user.email ?? '',
+    }, SetOptions(merge: true));
+    await user.updateDisplayName(name);
+  }
 }
