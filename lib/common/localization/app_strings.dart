@@ -1,7 +1,4 @@
 import 'package:flutter/widgets.dart';
-
-/// نصوص بسيطة (EN / AR). الـ of(context) بتعمل dependency على الـ Locale
-/// فالشاشة بتتعمل rebuild أوتوماتيك لما اللغة تتغير.
 class AppStrings {
   AppStrings._(this._isAr);
 
