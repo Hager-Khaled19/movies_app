@@ -13,7 +13,7 @@ class UpdateProfileViewModel extends BaseViewModel {
   })  : _profileRepository = profileRepository ?? ProfileRepository(),
         _authRepository = authRepository ?? AuthRepository();
 
-  /// ترتيب الأفاتار في الـ Pick Avatar زي الـ Figma بالظبط.
+
   static List<String> get avatars {
     final all = RegisterViewModel.avatars;
     return [all[1], all[0], ...all.sublist(2)];
