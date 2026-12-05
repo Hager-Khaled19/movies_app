@@ -7,8 +7,8 @@ class HomeViewModel extends BaseViewModel {
   HomeViewModel({MoviesRepository? repository})
       : _repository = repository ?? const MoviesRepository();
 
-  static const List<int> _featuredIds = [12, 1, 2, 3, 4];
-  static const List<String> _genreOrder = ['action'];
+  static const int _featuredCount = 5;
+  static const int _sectionCount = 10;
   static const int _initialPage = 1;
 
   final MoviesRepository _repository;
@@ -17,32 +17,30 @@ class HomeViewModel extends BaseViewModel {
     initialPage: _initialPage,
   );
 
-  List<MovieModel> _movies = const [];
+  List<MovieModel> _featured = const [];
+  List<MovieModel> _action = const [];
 
   int _currentIndex = _initialPage;
   int get currentIndex => _currentIndex;
 
-  List<MovieModel> get featured {
-    final byId = {for (final movie in _movies) movie.id: movie};
-    return [
-      for (final id in _featuredIds)
-        if (byId[id] != null) byId[id]!,
-    ];
-  }
+  List<MovieModel> get featured => _featured;
 
-  Map<String, List<MovieModel>> get categories {
-    final map = <String, List<MovieModel>>{};
-    for (final genre in _genreOrder) {
-      final list =
-      _movies.where((movie) => movie.genres.contains(genre)).toList();
-      if (list.isNotEmpty) map[genre] = list;
-    }
-    return map;
-  }
+  Map<String, List<MovieModel>> get categories => {
+    if (_action.isNotEmpty) 'action': _action,
+  };
 
   Future<void> load() async {
     await runGuarded(() async {
-      _movies = await _repository.getMovies();
+      final results = await Future.wait([
+        _repository.getMovies(
+          limit: _featuredCount,
+          sortBy: 'like_count',
+          minimumRating: 7,
+        ),
+        _repository.getMoviesByGenre('action', limit: _sectionCount),
+      ]);
+      _featured = results[0];
+      _action = results[1];
     });
   }
 

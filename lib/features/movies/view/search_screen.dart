@@ -3,6 +3,7 @@ import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/common/localization/app_strings.dart';
 import 'package:movies_app/features/movies/view/widgets/app_search_field.dart';
 import 'package:movies_app/features/movies/view/widgets/empty_search_view.dart';
+import 'package:movies_app/features/movies/view/widgets/error_retry_view.dart';
 import 'package:movies_app/features/movies/view/widgets/movie_card.dart';
 import 'package:movies_app/features/movies/view_model/search_view_model.dart';
 
@@ -28,7 +29,7 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(AppStrings s) {
     final results = _viewModel.results;
 
     if (results.isNotEmpty) {
@@ -49,6 +50,14 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_viewModel.isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: AppColors.yellow),
+      );
+    }
+
+    if (_viewModel.errorCode != null) {
+      return ErrorRetryView(
+        message: s.loadError,
+        retryLabel: s.retry,
+        onRetry: _viewModel.retry,
       );
     }
 
@@ -74,7 +83,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   onChanged: _viewModel.onQueryChanged,
                 ),
                 const SizedBox(height: 16),
-                Expanded(child: _buildBody()),
+                Expanded(child: _buildBody(s)),
               ],
             ),
           );

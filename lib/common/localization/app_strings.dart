@@ -62,6 +62,9 @@ class AppStrings {
   String get profileUpdated =>
       _t('Profile updated successfully', 'تم تحديث البيانات بنجاح');
 
+  String get loadError => _t('Could not load movies', 'تعذر تحميل الأفلام');
+  String get retry => _t('Retry', 'إعادة المحاولة');
+
   String genreName(String key) {
     switch (key) {
       case 'action':

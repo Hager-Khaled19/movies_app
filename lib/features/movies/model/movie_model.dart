@@ -8,8 +8,8 @@ class MovieModel {
     required this.likes,
     required this.genres,
     required this.poster,
+    this.largePoster = '',
     this.screenshots = const [],
-    this.tags = const [],
   });
 
   final int id;
@@ -20,8 +20,38 @@ class MovieModel {
   final int likes;
   final List<String> genres;
   final String poster;
+  final String largePoster;
   final List<String> screenshots;
-  final List<String> tags;
+
+  factory MovieModel.fromJson(Map<String, dynamic> json) {
+    final medium = json['medium_cover_image'] as String? ?? '';
+
+    final screenshots = <String>[
+      for (final key in const [
+        'large_screenshot_image1',
+        'large_screenshot_image2',
+        'large_screenshot_image3',
+      ])
+        if ((json[key] as String?)?.isNotEmpty ?? false) json[key] as String,
+    ];
+
+    final genres = (json['genres'] as List? ?? const [])
+        .map((genre) => genre.toString().toLowerCase())
+        .toList();
+
+    return MovieModel(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      title: json['title'] as String? ?? '',
+      year: (json['year'] as num?)?.toInt() ?? 0,
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      runtime: (json['runtime'] as num?)?.toInt() ?? 0,
+      likes: (json['like_count'] as num?)?.toInt() ?? 0,
+      genres: genres,
+      poster: medium,
+      largePoster: json['large_cover_image'] as String? ?? medium,
+      screenshots: screenshots,
+    );
+  }
 
   Map<String, dynamic> toMap() => {
     'id': id,
@@ -32,8 +62,8 @@ class MovieModel {
     'likes': likes,
     'genres': genres,
     'poster': poster,
+    'largePoster': largePoster,
     'screenshots': screenshots,
-    'tags': tags,
   };
 
   factory MovieModel.fromMap(Map<String, dynamic> map) => MovieModel(
@@ -45,7 +75,7 @@ class MovieModel {
     likes: (map['likes'] as num?)?.toInt() ?? 0,
     genres: List<String>.from(map['genres'] as List? ?? const []),
     poster: map['poster'] as String? ?? '',
+    largePoster: map['largePoster'] as String? ?? '',
     screenshots: List<String>.from(map['screenshots'] as List? ?? const []),
-    tags: List<String>.from(map['tags'] as List? ?? const []),
   );
 }

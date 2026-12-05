@@ -8,7 +8,7 @@ class SearchViewModel extends BaseViewModel {
   SearchViewModel({MoviesRepository? repository})
       : _repository = repository ?? const MoviesRepository();
 
-  static const Duration _debounceDuration = Duration(milliseconds: 350);
+  static const Duration _debounceDuration = Duration(milliseconds: 500);
 
   final MoviesRepository _repository;
   final TextEditingController searchController = TextEditingController();
@@ -22,13 +22,17 @@ class SearchViewModel extends BaseViewModel {
     _debounce?.cancel();
     if (query.trim().isEmpty) {
       _results = const [];
+      errorCode = null;
       notifyListeners();
       return;
     }
     _debounce = Timer(_debounceDuration, () => _search(query));
   }
 
+  Future<void> retry() => _search(searchController.text);
+
   Future<void> _search(String query) async {
+    if (query.trim().isEmpty) return;
     await runGuarded(() async {
       final data = await _repository.searchMovies(query);
       if (searchController.text.trim() != query.trim()) return;

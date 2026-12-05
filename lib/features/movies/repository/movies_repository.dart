@@ -1,166 +1,101 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:movies_app/features/movies/model/movie_model.dart';
+
+class MoviesApiException implements Exception {
+  const MoviesApiException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'MoviesApiException: $message';
+}
 
 class MoviesRepository {
   const MoviesRepository();
 
-  static const List<String> _shots = [
-    'assets/images/screenshot_1.png',
-  ];
+  static const String _baseUrl = 'https://movies-api.accel.li/api/v2';
+  static const Duration _timeout = Duration(seconds: 15);
 
-  static const List<MovieModel> _movies = [
-    MovieModel(
-      id: 1,
-      title: '1917',
-      year: 2019,
-      rating: 7.7,
-      runtime: 119,
-      likes: 15,
-      genres: ['drama'],
-      poster: 'assets/images/poster6.png',
-      screenshots: _shots,
-    ),
-    MovieModel(
-      id: 2,
-      title: 'Captain America: The First Avenger',
-      year: 2011,
-      rating: 6.9,
-      runtime: 124,
-      likes: 12,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/poster8.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 3,
-      title: 'The Dark Knight',
-      year: 2008,
-      rating: 9.0,
-      runtime: 152,
-      likes: 52,
-      genres: ['action', 'drama'],
-      poster: 'assets/images/poster9.png',
-      screenshots: _shots,
-    ),
-    MovieModel(
-      id: 4,
-      title: 'Black Widow',
-      year: 2021,
-      rating: 6.7,
-      runtime: 134,
-      likes: 14,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/black_widow.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 5,
-      title: 'Doctor Strange in the Multiverse of Madness',
-      year: 2022,
-      rating: 7.6,
-      runtime: 90,
-      likes: 15,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/doctor_strange.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 6,
-      title: 'Captain America: Civil War',
-      year: 2016,
-      rating: 7.8,
-      runtime: 147,
-      likes: 24,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/civil_war.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 7,
-      title: 'Iron Man 3',
-      year: 2013,
-      rating: 7.1,
-      runtime: 130,
-      likes: 18,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/iron_man.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 8,
-      title: 'The Avengers',
-      year: 2012,
-      rating: 8.0,
-      runtime: 143,
-      likes: 40,
-      genres: ['action', 'adventure'],
-      poster: 'assets/images/avengers.png',
-      screenshots: _shots,
-      tags: ['marvel'],
-    ),
-    MovieModel(
-      id: 9,
-      title: 'Joker',
-      year: 2019,
-      rating: 8.4,
-      runtime: 122,
-      likes: 31,
-      genres: ['drama'],
-      poster: 'assets/images/joker.png',
-      screenshots: _shots,
-    ),
-    MovieModel(
-      id: 10,
-      title: 'Oppenheimer',
-      year: 2023,
-      rating: 8.3,
-      runtime: 180,
-      likes: 36,
-      genres: ['biography', 'drama'],
-      poster: 'assets/images/poster3.png',
-      screenshots: _shots,
-    ),
-    MovieModel(
-      id: 11,
-      title: 'Bad Boys: Ride or Die',
-      year: 2024,
-      rating: 6.8,
-      runtime: 115,
-      likes: 9,
-      genres: ['action'],
-      poster: 'assets/images/poster4.png',
-      screenshots: _shots,
-    ),
-    MovieModel(
-      id: 12,
-      title: 'Baby Driver',
-      year: 2017,
-      rating: 7.6,
-      runtime: 113,
-      likes: 10,
-      genres: ['action'],
-      poster: 'assets/images/poster7.png',
-      screenshots: _shots,
-    ),
-  ];
-
-  Future<List<MovieModel>> getMovies() async => _movies;
-
-  Future<List<MovieModel>> getMoviesByGenre(String genre) async {
-    return _movies.where((movie) => movie.genres.contains(genre)).toList();
+  Future<List<MovieModel>> getMovies({
+    int limit = 20,
+    int page = 1,
+    String sortBy = 'date_added',
+    int minimumRating = 0,
+  }) {
+    return _list({
+      'limit': '$limit',
+      'page': '$page',
+      'sort_by': sortBy,
+      'minimum_rating': '$minimumRating',
+    });
   }
 
-  Future<List<MovieModel>> searchMovies(String query) async {
-    final text = query.trim().toLowerCase();
-    if (text.isEmpty) return const [];
-    return _movies.where((movie) {
-      final inTitle = movie.title.toLowerCase().contains(text);
-      final inTags = movie.tags.any((tag) => tag.contains(text));
-      return inTitle || inTags;
-    }).toList();
+  Future<List<MovieModel>> getMoviesByGenre(
+      String genre, {
+        int limit = 20,
+        int page = 1,
+        String sortBy = 'like_count',
+      }) {
+    return _list({
+      'genre': _apiGenre(genre),
+      'limit': '$limit',
+      'page': '$page',
+      'sort_by': sortBy,
+    });
+  }
+
+  Future<List<MovieModel>> searchMovies(String query, {int limit = 20}) {
+    final text = query.trim();
+    if (text.isEmpty) return Future.value(const []);
+    return _list({'query_term': text, 'limit': '$limit'});
+  }
+
+  Future<MovieModel> getMovieDetails(int id) async {
+    final data = await _get('movie_details.json', {
+      'movie_id': '$id',
+      'with_images': 'true',
+    });
+    final movie = data['movie'];
+    if (movie is! Map<String, dynamic>) {
+      throw const MoviesApiException('movie_not_found');
+    }
+    return MovieModel.fromJson(movie);
+  }
+
+  Future<List<MovieModel>> _list(Map<String, String> params) async {
+    final data = await _get('list_movies.json', params);
+    final movies = data['movies'] as List? ?? const [];
+    return movies
+        .whereType<Map<String, dynamic>>()
+        .map(MovieModel.fromJson)
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> _get(
+      String endpoint,
+      Map<String, String> params,
+      ) async {
+    final uri = Uri.parse('$_baseUrl/$endpoint').replace(
+      queryParameters: params,
+    );
+
+    final response = await http.get(uri).timeout(_timeout);
+    if (response.statusCode != 200) {
+      throw MoviesApiException('http_${response.statusCode}');
+    }
+
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    if (body is! Map<String, dynamic> || body['status'] != 'ok') {
+      throw const MoviesApiException('api_error');
+    }
+
+    final data = body['data'];
+    return data is Map<String, dynamic> ? data : const {};
+  }
+
+  String _apiGenre(String key) {
+    if (key.isEmpty) return key;
+    return key[0].toUpperCase() + key.substring(1);
   }
 }

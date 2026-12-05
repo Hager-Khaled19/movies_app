@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/features/movies/model/movie_model.dart';
+import 'package:movies_app/features/movies/view/widgets/app_network_image.dart';
 
 class DetailsHeader extends StatelessWidget {
   const DetailsHeader({
@@ -18,17 +19,15 @@ class DetailsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cover = movie.largePoster.isEmpty ? movie.poster : movie.largePoster;
+
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.6,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            movie.poster,
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-          ),
+          AppNetworkImage(url: cover, alignment: Alignment.topCenter),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
