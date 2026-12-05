@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/common/localization/app_strings.dart';
 import 'package:movies_app/features/movies/model/movie_model.dart';
+import 'package:movies_app/features/movies/view/widgets/app_network_image.dart';
 import 'package:movies_app/features/movies/view/widgets/details_header.dart';
 import 'package:movies_app/features/movies/view/widgets/info_chip.dart';
 import 'package:movies_app/features/movies/view/widgets/watch_button.dart';
@@ -34,13 +35,14 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings.of(context);
-    final movie = widget.movie;
 
     return Scaffold(
       backgroundColor: AppColors.black,
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
+          final movie = _viewModel.movie;
+
           return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,30 +87,31 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
-                      Text(
-                        s.screenShots,
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                      if (movie.screenshots.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          s.screenShots,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      ...movie.screenshots.map(
-                            (shot) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.asset(
-                              shot,
-                              height: 180,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
+                        const SizedBox(height: 12),
+                        ...movie.screenshots.map(
+                              (shot) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: AppNetworkImage(
+                                url: shot,
+                                height: 180,
+                                width: double.infinity,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                       SizedBox(
                         height: MediaQuery.paddingOf(context).bottom + 16,
                       ),
