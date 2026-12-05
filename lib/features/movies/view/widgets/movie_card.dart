@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/common/app_routes.dart';
 import 'package:movies_app/features/movies/model/movie_model.dart';
+import 'package:movies_app/features/movies/view/widgets/app_network_image.dart';
 
 class MovieCard extends StatelessWidget {
   const MovieCard({super.key, required this.movie});
@@ -21,7 +22,7 @@ class MovieCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(movie.poster, fit: BoxFit.cover),
+            AppNetworkImage(url: movie.poster),
             PositionedDirectional(
               top: 8,
               start: 8,

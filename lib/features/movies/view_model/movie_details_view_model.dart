@@ -1,15 +1,22 @@
 import 'package:movies_app/common/base_view_model.dart';
 import 'package:movies_app/features/movies/model/movie_model.dart';
+import 'package:movies_app/features/movies/repository/movies_repository.dart';
 import 'package:movies_app/features/movies/repository/user_movies_repository.dart';
 
 class MovieDetailsViewModel extends BaseViewModel {
   MovieDetailsViewModel({
-    required this.movie,
-    UserMoviesRepository? repository,
-  }) : _repository = repository ?? UserMoviesRepository();
+    required MovieModel movie,
+    MoviesRepository? moviesRepository,
+    UserMoviesRepository? userMoviesRepository,
+  })  : _movie = movie,
+        _moviesRepository = moviesRepository ?? const MoviesRepository(),
+        _userMoviesRepository = userMoviesRepository ?? UserMoviesRepository();
 
-  final MovieModel movie;
-  final UserMoviesRepository _repository;
+  final MoviesRepository _moviesRepository;
+  final UserMoviesRepository _userMoviesRepository;
+
+  MovieModel _movie;
+  MovieModel get movie => _movie;
 
   bool _isSaved = false;
   bool get isSaved => _isSaved;
@@ -17,8 +24,25 @@ class MovieDetailsViewModel extends BaseViewModel {
   bool _closed = false;
 
   Future<void> load() async {
+    await Future.wait([_loadSaved(), _loadDetails()]);
+  }
+
+  Future<void> _loadSaved() async {
+    try {
+      final saved = await _userMoviesRepository.isInWatchlist(_movie.id);
+      if (_closed) return;
+      _isSaved = saved;
+      notifyListeners();
+    } catch (_) {
+      return;
+    }
+  }
+
+  Future<void> _loadDetails() async {
     await runGuarded(() async {
-      _isSaved = await _repository.isInWatchlist(movie.id);
+      final details = await _moviesRepository.getMovieDetails(_movie.id);
+      if (_closed) return;
+      _movie = details;
     });
   }
 
@@ -29,8 +53,8 @@ class MovieDetailsViewModel extends BaseViewModel {
 
     final success = await runGuarded(() {
       return next
-          ? _repository.addToWatchlist(movie)
-          : _repository.removeFromWatchlist(movie.id);
+          ? _userMoviesRepository.addToWatchlist(_movie)
+          : _userMoviesRepository.removeFromWatchlist(_movie.id);
     });
 
     if (!success && !_closed) {
@@ -40,7 +64,7 @@ class MovieDetailsViewModel extends BaseViewModel {
   }
 
   Future<void> watch() async {
-    await runGuarded(() => _repository.addToHistory(movie));
+    await runGuarded(() => _userMoviesRepository.addToHistory(_movie));
   }
 
   @override

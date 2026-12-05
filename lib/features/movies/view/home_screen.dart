@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/common/localization/app_strings.dart';
+import 'package:movies_app/features/movies/view/widgets/app_network_image.dart';
+import 'package:movies_app/features/movies/view/widgets/error_retry_view.dart';
 import 'package:movies_app/features/movies/view/widgets/featured_carousel.dart';
 import 'package:movies_app/features/movies/view/widgets/movies_section.dart';
 import 'package:movies_app/features/movies/view_model/home_view_model.dart';
@@ -37,18 +39,25 @@ class _HomeScreenState extends State<HomeScreen> {
         final featured = _viewModel.featured;
 
         if (featured.isEmpty) {
-          return _viewModel.isLoading
-              ? const Center(
-            child: CircularProgressIndicator(color: AppColors.yellow),
-          )
-              : const SizedBox.shrink();
+          if (_viewModel.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.yellow),
+            );
+          }
+          return ErrorRetryView(
+            message: s.loadError,
+            retryLabel: s.retry,
+            onRetry: _viewModel.load,
+          );
         }
+
+        final index = _viewModel.currentIndex
+            .clamp(0, featured.length - 1)
+            .toInt();
 
         return Stack(
           children: [
-            Positioned.fill(
-              child: _Backdrop(poster: featured[_viewModel.currentIndex].poster),
-            ),
+            Positioned.fill(child: _Backdrop(poster: featured[index].poster)),
             SafeArea(
               bottom: false,
               child: ListView(
@@ -141,10 +150,9 @@ class _Backdrop extends StatelessWidget {
       children: [
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 400),
-          child: Image.asset(
-            poster,
+          child: AppNetworkImage(
             key: ValueKey(poster),
-            fit: BoxFit.cover,
+            url: poster,
             width: double.infinity,
             height: double.infinity,
           ),
