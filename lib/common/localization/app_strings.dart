@@ -65,6 +65,11 @@ class AppStrings {
   String get loadError => _t('Could not load movies', 'تعذر تحميل الأفلام');
   String get retry => _t('Retry', 'إعادة المحاولة');
 
+  String get noTrailer => _t(
+    'No video available for this movie',
+    'لا يوجد فيديو متاح لهذا الفيلم',
+  );
+
   String genreName(String key) {
     switch (key) {
       case 'action':
