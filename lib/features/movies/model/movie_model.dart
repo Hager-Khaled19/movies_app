@@ -10,6 +10,7 @@ class MovieModel {
     required this.poster,
     this.largePoster = '',
     this.screenshots = const [],
+    this.trailerCode = '',
   });
 
   final int id;
@@ -22,6 +23,11 @@ class MovieModel {
   final String poster;
   final String largePoster;
   final List<String> screenshots;
+  final String trailerCode;
+
+  String? get trailerUrl => trailerCode.isEmpty
+      ? null
+      : 'https://www.youtube.com/watch?v=$trailerCode';
 
   factory MovieModel.fromJson(Map<String, dynamic> json) {
     final medium = json['medium_cover_image'] as String? ?? '';
@@ -50,6 +56,7 @@ class MovieModel {
       poster: medium,
       largePoster: json['large_cover_image'] as String? ?? medium,
       screenshots: screenshots,
+      trailerCode: (json['yt_trailer_code'] as String?)?.trim() ?? '',
     );
   }
 
@@ -64,6 +71,7 @@ class MovieModel {
     'poster': poster,
     'largePoster': largePoster,
     'screenshots': screenshots,
+    'trailerCode': trailerCode,
   };
 
   factory MovieModel.fromMap(Map<String, dynamic> map) => MovieModel(
@@ -77,5 +85,6 @@ class MovieModel {
     poster: map['poster'] as String? ?? '',
     largePoster: map['largePoster'] as String? ?? '',
     screenshots: List<String>.from(map['screenshots'] as List? ?? const []),
+    trailerCode: map['trailerCode'] as String? ?? '',
   );
 }

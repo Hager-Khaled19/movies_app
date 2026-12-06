@@ -3,10 +3,12 @@ import 'package:movies_app/common/app_colors.dart';
 import 'package:movies_app/common/localization/app_strings.dart';
 import 'package:movies_app/features/movies/model/movie_model.dart';
 import 'package:movies_app/features/movies/view/widgets/app_network_image.dart';
+import 'package:movies_app/features/movies/view/widgets/auth_snackbar.dart';
 import 'package:movies_app/features/movies/view/widgets/details_header.dart';
 import 'package:movies_app/features/movies/view/widgets/info_chip.dart';
 import 'package:movies_app/features/movies/view/widgets/watch_button.dart';
 import 'package:movies_app/features/movies/view_model/movie_details_view_model.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   const MovieDetailsScreen({super.key, required this.movie});
@@ -30,6 +32,34 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   void dispose() {
     _viewModel.dispose();
     super.dispose();
+  }
+
+  Future<void> _onWatch() async {
+    final message = AppStrings.of(context).noTrailer;
+    final url = _viewModel.movie.trailerUrl;
+
+    if (url == null) {
+      showAuthSnackBar(context, message, isError: false);
+      return;
+    }
+
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      opened = false;
+    }
+
+    if (!mounted) return;
+
+    if (opened) {
+      _viewModel.watch();
+    } else {
+      showAuthSnackBar(context, message, isError: false);
+    }
   }
 
   @override
@@ -58,10 +88,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      WatchButton(
-                        label: s.watch,
-                        onPressed: () => _viewModel.watch(),
-                      ),
+                      WatchButton(label: s.watch, onPressed: _onWatch),
                       const SizedBox(height: 16),
                       Row(
                         children: [
